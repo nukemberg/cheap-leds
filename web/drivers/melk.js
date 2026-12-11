@@ -2,8 +2,8 @@
 //
 // Advertises its name only (no service UUIDs), intermittently. GATT service 0xFFF0,
 // commands written to 0xFFF3. Frame: 7E <len> <cmd> p0 p1 p2 p3 p4 EF, unused params
-// default to FF FF FF FF 00. Frames match what the official app sends; names starting
-// with "ELK-" use an encrypted variant and are not supported.
+// default to FF FF FF FF 00. Frames match what the official app sends. Lotus Lamp X treats
+// "ELK-" names as an encrypted variant; plain ELK-BLEDOM firmware is handled by elk.js.
 
 export const id = "melk";
 export const label = "Lotus Lamp X";

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import * as mrstar from "./drivers/mrstar.js";
 import * as melk from "./drivers/melk.js";
 import * as banlanx from "./drivers/banlanx.js";
+import * as elk from "./drivers/elk.js";
 import { driverFor, requestOptions } from "./drivers/index.js";
 
 const hex = (b) => Buffer.from(b).toString("hex");
@@ -104,8 +105,11 @@ test("driver selection and request options", () => {
   const opts = requestOptions();
   assert.deepEqual(opts.filters.slice(0, 2), [{ services: [0x2022] }, { namePrefix: "MELK" }]);
   assert.ok(opts.filters.some((f) => f.namePrefix === "SP6"));
+  assert.ok(opts.filters.some((f) => f.namePrefix === "ELK-"));
   assert.deepEqual(opts.optionalServices, [0xfff0, 0xffe0]);
   assert.equal(driverFor("SP621E_1234"), banlanx);
+  assert.equal(driverFor("ELK-BLEDOM"), elk);
+  assert.equal(driverFor("ELK-BLE"), elk);
 });
 
 // Frames as built by uniled's banlanx2.py (power/colour/brightness/effects checked on a real SP621E).
@@ -128,4 +132,28 @@ test("banlanx effect ids are unique", () => {
   const ids = banlanx.effects.flatMap(([, items]) => items.map(([i]) => i));
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(ids.length, 0x8e);
+});
+
+// Frames as sent by the elkbledom integration for classic ELK-BLEDOM (not yet hardware-checked here).
+test("elk power / colour / brightness / speed / effect", () => {
+  assert.equal(hex(elk.power(true)), "7e0004f00001ff00ef");
+  assert.equal(hex(elk.power(false)), "7e0004000000ff00ef");
+  assert.equal(hex(elk.color(0, 100)), "7e000503ff000000ef");
+  assert.equal(hex(elk.color(240, 100)), "7e0005030000ff00ef");
+  assert.equal(hex(elk.brightness(0.5)), "7e000132ff00ff00ef");
+  assert.equal(hex(elk.speed(1)), "7e00026400000000ef");
+  assert.equal(hex(elk.effect(0x88)), "7e00038803000000ef");
+});
+
+test("elk clock and timers", () => {
+  assert.equal(hex(elk.clock(new Date(2026, 9, 24, 11, 49, 54))), "7e00830b31360600ef"); // Saturday = 6
+  assert.equal(hex(elk.clock(new Date(2026, 9, 25))).slice(12, 14), "07"); // Sunday = 7
+  assert.equal(hex(elk.timer("on", { enabled: true, hour: 7, minute: 30, days: 0b0011111 })), "7e0082071e00009fef");
+  assert.equal(hex(elk.timer("off", { enabled: false, hour: 23, minute: 0, days: 0x7f })), "7e0082170000017fef");
+});
+
+test("elk effect ids are unique", () => {
+  const ids = elk.effects.flatMap(([, items]) => items.map(([i]) => i));
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(ids.length, 22);
 });
