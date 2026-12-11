@@ -178,28 +178,30 @@ Reverse toggle selects `id + 1`.
 # Lotus Lantern / ELK-BLEDOM
 
 Not decoded by us: taken from the [elkbledom](https://github.com/dave-code-ruiz/elkbledom) Home Assistant
-integration (`models.json`, classic `ELK-BLEDOM` entry). **Not yet tested on hardware.** Driver: `web/drivers/elk.js`.
+integration (`models.json`, `ELK-BLEDDM` entry). An `ELK-BLEDDM` connects but did not respond to the first
+version (classic `7E 00 …` frames, no notify, no pacing); this version is untested. Driver: `web/drivers/elk.js`.
 
 | | |
 |---|---|
 | Discovery | Name prefix `ELK-` (ELK-BLEDOM, ELK-BLE, ELK-BULB, ELK-LAMPL, ELK-BLEDOB, ELK-BLEDDM, …) |
-| GATT service / write | `0xFFF0` / `0xFFF3` (notify `0xFFF4`, unused) |
+| GATT service / write | `0xFFF0` / `0xFFF3`; notifications on `0xFFF4` are enabled on connect, as the apps do |
+| Pacing | BLEDDM drops a command arriving < ~300 ms after the previous one; the driver waits 300 ms between writes |
 
-Same `7E … EF` 9-byte frame as MELK, with byte 1 = `00`.
+Same `7E … EF` 9-byte frame as MELK; byte 1 varies per command as elkbledom sends it.
 
 | Function | Frame |
 |---|---|
-| Power on / off | `7E 00 04 F0 00 01 FF 00 EF` / `7E 00 04 00 00 00 FF 00 EF` |
+| Power on / off | `7E 04 04 F0 00 01 FF 00 EF` / `7E 04 04 00 00 00 FF 00 EF` |
 | RGB colour | `7E 00 05 03 RR GG BB 00 EF` |
-| Brightness 0–100 | `7E 00 01 BB FF 00 FF 00 EF` |
-| Speed 0–100 | `7E 00 02 SS 00 00 00 00 EF` |
-| Effect | `7E 00 03 MM 03 00 00 00 EF` |
+| Brightness 0–100 | `7E 04 01 BB FF 00 FF 00 EF` |
+| Speed 0–100 | `7E 04 02 SS FF FF FF 00 EF` |
+| Effect | `7E 05 03 MM 03 FF FF 00 EF` |
 | Clock sync | `7E 00 83 hh mm ss wd 00 EF` (elkbledom sends ISO weekday, Mon 1 … Sun 7; Lotus Lamp X uses Sun 0 for MELK) |
 | Timer | `7E 00 82 hh mm 00 OO MASK EF` (as MELK) |
 
 Variants differ in elkbledom: ELK-BLEDOB / ELK-BLEDOM0E use the MELK-style `7E 07 …` power
-(`FF 00 01 02 01`) and `7E 04 01 BB 01 FF 02 01` brightness; ELK-BLEDDM drops commands sent < ~300 ms apart.
-If a specific unit ignores the classic frames, those are the first things to try. Lotus Lamp X treats
+(`FF 00 01 02 01`) and `7E 04 01 BB 01 FF 02 01` brightness; classic ELK-BLEDOM uses
+`7E 00 …` with `00` padding throughout. Lotus Lamp X treats
 `ELK-` names as an encrypted AA…55 variant; newer firmware may need that and won't work here.
 
 Effects: jump `87` RGB, `88` 7-colour; crossfade `8B`–`91` R, G, B, Y, C, M, W, `92` R-G, `93` R-B,

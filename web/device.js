@@ -42,6 +42,10 @@ export class Light extends EventTarget {
       const server = await this.device.gatt.connect();
       const svc = await server.getPrimaryService(this.driver.service);
       this.char = await svc.getCharacteristic(this.driver.writeChar);
+      if (this.driver.notifyChar) {
+        // Some firmware only acts on writes once notifications are on; failures are harmless.
+        await svc.getCharacteristic(this.driver.notifyChar).then((c) => c.startNotifications()).catch(() => {});
+      }
       this.retry = 0;
       for (const [cmd, bytes] of this.driver.init?.() ?? []) this.send(cmd, bytes);
       this.#emit("connected");
@@ -79,7 +83,11 @@ export class Light extends EventTarget {
         const [cmd, bytes] = this.pending.entries().next().value;
         this.pending.delete(cmd);
         // A command may be several frames (e.g. mode switch + payload); write them in order.
-        for (const f of Array.isArray(bytes) ? bytes : [bytes]) await this.char.writeValueWithoutResponse(f);
+        for (const f of Array.isArray(bytes) ? bytes : [bytes]) {
+          await this.char.writeValueWithoutResponse(f);
+          // Controllers that drop back-to-back commands need a pause between writes.
+          if (this.driver.writeGap) await new Promise((r) => setTimeout(r, this.driver.writeGap));
+        }
       }
     } catch (err) {
       this.#emit("error", err);

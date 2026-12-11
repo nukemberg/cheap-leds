@@ -134,15 +134,15 @@ test("banlanx effect ids are unique", () => {
   assert.equal(ids.length, 0x8e);
 });
 
-// Frames as sent by the elkbledom integration for classic ELK-BLEDOM (not yet hardware-checked here).
+// Frames as sent by the elkbledom integration for ELK-BLEDDM (not yet hardware-checked here).
 test("elk power / colour / brightness / speed / effect", () => {
-  assert.equal(hex(elk.power(true)), "7e0004f00001ff00ef");
-  assert.equal(hex(elk.power(false)), "7e0004000000ff00ef");
+  assert.equal(hex(elk.power(true)), "7e0404f00001ff00ef");
+  assert.equal(hex(elk.power(false)), "7e0404000000ff00ef");
   assert.equal(hex(elk.color(0, 100)), "7e000503ff000000ef");
   assert.equal(hex(elk.color(240, 100)), "7e0005030000ff00ef");
-  assert.equal(hex(elk.brightness(0.5)), "7e000132ff00ff00ef");
-  assert.equal(hex(elk.speed(1)), "7e00026400000000ef");
-  assert.equal(hex(elk.effect(0x88)), "7e00038803000000ef");
+  assert.equal(hex(elk.brightness(0.5)), "7e040132ff00ff00ef");
+  assert.equal(hex(elk.speed(1)), "7e040264ffffff00ef");
+  assert.equal(hex(elk.effect(0x88)), "7e05038803ffff00ef");
 });
 
 test("elk clock and timers", () => {
