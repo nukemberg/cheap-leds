@@ -4,7 +4,7 @@
 // Caches are shared by every app on the origin (nukemberg.github.io), so only
 // ever delete caches carrying this app's prefix.
 const PREFIX = "cheap-leds-";
-const VERSION = `${PREFIX}v4`;
+const VERSION = `${PREFIX}v5`;
 const ASSETS = [
   "./",
   "index.html",
@@ -23,7 +23,7 @@ const ASSETS = [
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS.map((a) => new Request(a, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
@@ -42,7 +42,8 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     caches.open(VERSION).then(async (cache) => {
       const hit = await cache.match(e.request, { ignoreSearch: true });
-      const refresh = fetch(e.request)
+      // Bypass the HTTP cache (GitHub Pages sends max-age=600) so files never mix versions.
+      const refresh = fetch(e.request, { cache: "no-cache" })
         .then((res) => {
           if (res.ok) cache.put(e.request, res.clone());
           return res;
