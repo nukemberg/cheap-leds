@@ -178,8 +178,8 @@ Reverse toggle selects `id + 1`.
 # Lotus Lantern / ELK-BLEDOM
 
 Not decoded by us: taken from the [elkbledom](https://github.com/dave-code-ruiz/elkbledom) Home Assistant
-integration (`models.json`, `ELK-BLEDDM` entry). An `ELK-BLEDDM` connects but did not respond to the first
-version (classic `7E 00 …` frames, no notify, no pacing); this version is untested. Driver: `web/drivers/elk.js`.
+integration (`models.json`, `ELK-BLEDDM` entry). Confirmed working on a real `ELK-BLEDDM`. The first version (classic
+`7E 00 …` frames, no notify, no pacing) connected but was ignored; which of the three fixes mattered is not isolated. Driver: `web/drivers/elk.js`.
 
 | | |
 |---|---|

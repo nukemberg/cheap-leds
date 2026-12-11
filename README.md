@@ -5,7 +5,7 @@ Live at https://nukemberg.github.io/cheap-leds/. An offline PWA that drives chea
 - **MR Star**: advertises as `GATT--DEMO` (`drivers/mrstar.js`)
 - **BanlanX SP621E**: `SP6*` SPI controllers (`drivers/banlanx.js`). Protocol from [uniled](https://github.com/monty68/uniled); checked on a real SP621E (power, colours, brightness, effects). No timers or LED-count command.
 - **Lotus Lamp X**: `MELK-O*` Symphony controllers (`drivers/melk.js`). They advertise intermittently, so power-cycle one if it's missing from the picker.
-- **Lotus Lantern**: `ELK-*` (ELK-BLEDOM, ELK-BLE, ELK-BULB, …) plain RGB controllers (`drivers/elk.js`). Protocol from [elkbledom](https://github.com/dave-code-ruiz/elkbledom); not yet tested on hardware. No LED-count command.
+- **Lotus Lantern**: `ELK-*` (ELK-BLEDOM, ELK-BLE, ELK-BULB, …) plain RGB controllers (`drivers/elk.js`). Protocol from [elkbledom](https://github.com/dave-code-ruiz/elkbledom); works on a real ELK-BLEDDM, other ELK models untested. No LED-count command.
 
 Full protocol details are in [PROTOCOL.md](PROTOCOL.md). A new brand needs a driver module, plus an entry in `drivers/index.js` and in `web/sw.js`.
 

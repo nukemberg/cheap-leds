@@ -1,7 +1,7 @@
 // ELK-BLEDOM family (ELK-BLEDOM, ELK-BLE, ELK-BULB, ELK-LAMPL, ...): "Lotus Lantern" app. See PROTOCOL.md.
 //
-// Protocol from the elkbledom Home Assistant integration (ELK-BLEDDM entry); not yet confirmed
-// on hardware here. GATT service 0xFFF0, commands written to 0xFFF3, notifications on 0xFFF4
+// Protocol from the elkbledom Home Assistant integration (ELK-BLEDDM entry); works on a real
+// ELK-BLEDDM. GATT service 0xFFF0, commands written to 0xFFF3, notifications on 0xFFF4
 // enabled on connect like the official apps do. BLEDDM drops a command arriving < ~300 ms after
 // the previous one, hence writeGap. Frame: 7E <len> <cmd> p0 p1 p2 p3 p4 EF.
 // Plain RGB strips: no LED count, no reverse.
