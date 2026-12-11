@@ -29,10 +29,10 @@
     <section>
       <div class="row-head">
         <h2>Controllers</h2>
-        <button id="add" class="ghost">+ Add</button>
+        <span><button id="scan-all" class="ghost">Scan all</button> <button id="add" class="ghost">+ Add</button></span>
       </div>
       <ul id="devices" class="devices"></ul>
-      <p id="empty" class="hint">Tap “Add” and pick a controller: <code>GATT--DEMO</code> (MR Star) or <code>MELK-…</code> (Lotus Lamp X). Repeat for each one. MELK controllers advertise only now and then; if one doesn’t show, power-cycle it.</p>
+      <p id="empty" class="hint">Tap “Add” and pick a controller: <code>GATT--DEMO</code> (MR Star) <code>MELK-…</code> (Lotus Lamp X) or <code>ELK-…</code> (Lotus Lantern). Close the vendor app first: a controller stops advertising while another app is connected. Repeat for each one. MELK controllers advertise only now and then; if one doesn’t show, power-cycle it. “Scan all” lists every BLE device and reports the name of the one you tap, for controllers that aren’t recognised yet.</p>
     </section>
 
     <section>

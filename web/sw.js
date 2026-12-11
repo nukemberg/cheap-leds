@@ -4,7 +4,7 @@
 // Caches are shared by every app on the origin (nukemberg.github.io), so only
 // ever delete caches carrying this app's prefix.
 const PREFIX = "cheap-leds-";
-const VERSION = `${PREFIX}v3`;
+const VERSION = `${PREFIX}v4`;
 const ASSETS = [
   "./",
   "index.html",

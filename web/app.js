@@ -1,4 +1,4 @@
-import { drivers } from "./drivers/index.js";
+import { drivers, driverFor, isKnownName, requestOptions } from "./drivers/index.js";
 import { Light } from "./device.js";
 
 const $ = (id) => document.getElementById(id);
@@ -134,6 +134,27 @@ async function addDevice() {
   } catch (err) {
     if (err.name !== "NotFoundError") console.warn(err); // NotFoundError = chooser cancelled
   }
+}
+
+// Diagnostic: pick any BLE device and report its name and the known services it exposes.
+async function scanAll() {
+  let device;
+  try {
+    device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: requestOptions().optionalServices });
+  } catch (err) {
+    if (err.name !== "NotFoundError") alert(err.message);
+    return;
+  }
+  let services = "not checked";
+  try {
+    const server = await device.gatt.connect();
+    const found = await server.getPrimaryServices().catch(() => []);
+    services = found.map((s) => s.uuid.slice(4, 8)).join(", ") || "none of FFF0/FFE0";
+    device.gatt.disconnect();
+  } catch (err) {
+    services = `connect failed: ${err.message}`;
+  }
+  alert(`Name: ${JSON.stringify(device.name ?? null)}\nDriver: ${driverFor(device.name).label}${isKnownName(device.name) ? "" : " (fallback, name not recognised)"}\nServices: ${services}`);
 }
 
 // ---- controls ----
@@ -311,9 +332,11 @@ function init() {
   if (!navigator.bluetooth) {
     $("unsupported").hidden = false;
     $("add").disabled = true;
+    $("scan-all").disabled = true;
     return;
   }
   $("add").onclick = addDevice;
+  $("scan-all").onclick = scanAll;
 
   // Reconnect controllers granted in an earlier session.
   Light.known().then((known) => {
